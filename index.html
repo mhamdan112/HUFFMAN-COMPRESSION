@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Huffman Compression/Decompression</title>
+ 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(to bottom right, #eef3f9, #f6f9fc);
+            text-align: center;
+            padding-top: 50px;
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 50px;
+        }
+
+        .card-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+
+        .card {
+            width: 260px;
+            padding: 25px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s ease-in-out;
+            color: #1f1f1f; 
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .icon-box {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .encode-icon { background: #e6f0ff; }
+        .decode-icon { background: #e6ffea; }
+        .exit-icon   { background: #ffe6e6; }
+
+        .icon-box img {
+            width: 34px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin: 0;
+            color: #1f1f1f;
+        }
+
+        .card-desc {
+            margin-top: 6px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .function-area {
+            max-width: 800px;
+            margin: 0 auto 50px auto;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        input[type="file"] {
+            display: block; width: 100%; padding: 8px; border: 2px solid #ddd; border-radius: 4px; box-sizing: border-box; margin-bottom: 10px;
+        }
+        
+        .encode-button { background: #4a90e2; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.2s;}
+        .decode-button { background: #50c878; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.2s;}
+        .encode-button:hover, .decode-button:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+
+        .output {
+            background: #f4f4f4; border: 1px solid #e0e0e0; border-radius: 5px; padding: 15px; margin-top: 15px; min-height: 50px; white-space: pre-wrap; word-break: break-all; font-family: 'Courier New', monospace; max-height: 400px; overflow-y: auto;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+
+        .compression-report {
+            background: #f5f5f5;
+            border-left: 5px solid #4a90e2;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .report-title {
+            color: #4a90e2;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .report-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+            color: #333;
+        }
+        .report-line:last-child {
+            border-bottom: none;
+        }
+        .report-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 180px;
+        }
+        .report-value {
+            color: #4a90e2;
+            font-weight: bold;
+            text-align: right;
+        }
+        .download-link { 
+            display: inline-block; background: #4a90e2; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Huffman Coding</h1>
+    <p class="subtitle">Compress and decompress files using Huffman algorithm</p>
+
+    <div class="card-container">
+
+        <div class="card" onclick="showSection('encode')">
+            <div class="icon-box encode-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/1828/1828919.png" alt="Encode Icon">
+            </div>
+            <h3 class="card-title">Encode</h3>
+            <p class="card-desc">Compress a file using Huffman encoding</p>
+        </div>
+
+        <div class="card" onclick="showSection('decode')">
+            <div class="icon-box decode-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/3064/3064197.png" alt="Decode Icon">
+            </div>
+            <h3 class="card-title">Decode</h3>
+            <p class="card-desc">Decompress a Huffman encoded file</p>
+        </div>
+
+        <div class="card" onclick="closeWindow()">
+            <div class="icon-box exit-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/1828/1828859.png" alt="Exit Icon">
+            </div>
+            <h3 class="card-title">Exit</h3>
+            <p class="card-desc">Close the application window</p>
+        </div>
+
+    </div>
+    
+    <hr>
+
+    <div id="encode-section" class="function-area hidden">
+        <h2>📤 Compress File</h2>
+        <form id="encodeForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="inputFile">Select a **text file** to compress:</label>
+                <input type="file" id="inputFile" name="inputFile" accept=".txt" required>
+            </div>
+            <button type="submit" class="encode-button">🗜️ Start Compression</button>
+        </form>
+        <div id="encodeOutput" class="output hidden"></div>
+    </div>
+
+    <div id="decode-section" class="function-area hidden">
+        <h2>📥 Decompress File</h2>
+        <form id="decodeForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="compressedFile">Select compressed file **(.huff)**:</label>
+                <input type="file" id="compressedFile" name="compressedFile" accept=".huff" required>
+            </div>
+            <button type="submit" class="decode-button">📥 Start Decompression</button>
+        </form>
+        <div id="decodeOutput" class="output hidden"></div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            document.getElementById('encode-section').classList.add('hidden');
+            document.getElementById('decode-section').classList.add('hidden');
+            
+            if (sectionId === 'encode') {
+                document.getElementById('encode-section').classList.remove('hidden');
+            } else if (sectionId === 'decode') {
+                document.getElementById('decode-section').classList.remove('hidden');
+            }
+        }
+
+        function closeWindow() {
+            window.close();
+        }
+        document.getElementById('encodeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('inputFile');
+            const output = document.getElementById('encodeOutput');
+            
+            if (!fileInput.files[0]) {
+                output.classList.remove('hidden');
+                output.innerHTML = '<p class="error">Please select a file first.</p>';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('inputFile', fileInput.files[0]);
+            
+            output.classList.remove('hidden');
+            output.innerHTML = '<p>Compressing file... Please wait.</p>';
+            
+            try {
+                const originalFileSize = fileInput.files[0].size;
+                
+                const response = await fetch('/encode', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const originalBits = parseInt(response.headers.get('X-Original-Bits') || '0');
+                    const compressedBits = parseInt(response.headers.get('X-Compressed-Bits') || '0');
+                    const spaceSavedPercent = parseFloat(response.headers.get('X-Space-Saved-Percent') || '0');
+                    const ratioValue = parseFloat(response.headers.get('X-Ratio-Value') || '0');
+                    
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    
+                    output.innerHTML = `
+                        <p class="success">✅ Compression successful!</p>
+                        
+                        <div class="compression-report">
+                            <div class="report-title">--- Compression Report ---</div>
+                            <div class="report-line">
+                                <span class="report-label">Original Size</span>
+                                <span class="report-value">${originalBits} bits</span>
+                            </div>
+                            <div class="report-line">
+                                <span class="report-label">Compressed Size</span>
+                                <span class="report-value">${compressedBits} bits</span>
+                            </div>
+                            <div class="report-line">
+                                <span class="report-label">Compression Ratio</span>
+                                <span class="report-value">${ratioValue.toFixed(2)} : 1</span>
+                            </div>
+                            <div class="report-line">
+                                <span class="report-label">Space Saved</span>
+                                <span class="report-value">${spaceSavedPercent.toFixed(2)}%</span>
+                        </div>
+                        
+                        <p style="margin-top: 15px;">
+                            <a href="${url}" download="compressed.huff" class="download-link">
+                                💾 Download Compressed File (.huff)
+                            </a>
+                        </p>
+                    `;
+                    
+                } else {
+                    const errorText = await response.text();
+                    output.innerHTML = `<p class="error">❌ Error: ${response.status} - ${errorText}</p>`;
+                }
+                
+            } catch (error) {
+                output.innerHTML = `<p class="error">❌ Network Error: Could not connect to the server at /encode. (${error.message})</p>`;
+            }
+        });
+        
+        document.getElementById('decodeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('compressedFile');
+            const output = document.getElementById('decodeOutput');
+            
+            if (!fileInput.files[0]) {
+                output.classList.remove('hidden');
+                output.innerHTML = '<p class="error">Please select a compressed file (.huff) first.</p>';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('compressedFile', fileInput.files[0]);
+            
+            output.classList.remove('hidden');
+            output.innerHTML = '<p>Decompressing file... Please wait.</p>';
+            
+            try {
+                const response = await fetch('/decode', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    
+                    output.innerHTML = `
+                        <p class="success">✅ Decompression successful!</p>
+                        <p style="margin-top: 15px;">
+                            <a href="${url}" download="decompressed.txt" class="download-link" style="background: #50c878;">
+                                💾 Download Decompressed File (.txt)
+                            </a>
+                        </p>
+                    `;
+                    
+                    setTimeout(() => {
+                        const link = output.querySelector('a[download]');
+                        if (link) link.click();
+                    }, 500);
+                    
+                } else {
+                    const errorText = await response.text();
+                    output.innerHTML = `<p class="error">❌ Error: ${response.status} - ${errorText}</p>`;
+                }
+                
+            } catch (error) {
+                output.innerHTML = `<p class="error">❌ Network Error: Could not connect to the server at /decode. (${error.message})</p>`;
+            }
+        });
+    </script>
+
+</body>
+</html>
